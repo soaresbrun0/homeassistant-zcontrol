@@ -115,17 +115,18 @@ def _create_float_device_binary_sensors(
         match float_type:
             case ZControlFloatDevice.Float.Type.HIGH_WATER:
                 binary_sensors.extend(
-                    _create_high_water_level_float_binary_sensors(float_type, coordinator)
+                    _create_high_water_level_float_binary_sensors(coordinator)
                 )
             case _:
                 binary_sensors.extend(_create_float_binary_sensors(float_type, coordinator))
     return binary_sensors
 
 def _create_high_water_level_float_binary_sensors(
-    float_type: ZControlFloatDevice.Float.Type,
     coordinator: ZControlDataUpdateCoordinator,
 ) -> [ZControlBinarySensorEntity]:
-    binary_sensors = _create_float_binary_sensors(float_type, coordinator)
+    binary_sensors = _create_float_binary_sensors(
+        ZControlFloatDevice.Float.Type.HIGH_WATER, coordinator
+    )
     # Derived alarm: the high-water float itself stays as-is above.
     # This separate entity surfaces "water is high" as a problem:
     # on means the high-water float is tripped, off means normal.
@@ -133,7 +134,7 @@ def _create_high_water_level_float_binary_sensors(
         ZControlBinarySensorEntity(
             coordinator,
             "High Water Level",
-            value_keypath = ["floats", float_type, "is_active"],
+            value_keypath = ["floats", ZControlFloatDevice.Float.Type.HIGH_WATER, "is_active"],
             device_class = BinarySensorDeviceClass.PROBLEM
         )
     )
