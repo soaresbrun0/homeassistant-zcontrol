@@ -16,6 +16,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import DOMAIN, SUPPORTED_DEVICES_BY_MODEL
 from .coordinator import ZControlDataUpdateCoordinator
@@ -31,6 +32,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry_data = entry.data
     _LOGGER.debug('Config: %s', entry_data)
 
+    for key in (CONF_DEVICE_ID, CONF_MODEL, CONF_URL, CONF_TIMEOUT, CONF_SCAN_INTERVAL):
+        if key not in entry_data:
+            raise ConfigEntryNotReady(f"Missing required config entry key: {key}")
+
     device_id = entry_data[CONF_DEVICE_ID]
     device_class = SUPPORTED_DEVICES_BY_MODEL[entry_data[CONF_MODEL]]
     url = entry_data[CONF_URL]
@@ -44,12 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
 
     if device.device_id is None:
-        _LOGGER.error("Failed to connect to device '%s'", device_id)
-        return False
+        raise ConfigEntryNotReady(f"Device '{device_id}' did not report an ID")
 
     if device.device_id != device_id:
-        _LOGGER.error("Connected to device '%s', but expected '%s'", device.device_id, device_id)
-        return False
+        raise ConfigEntryNotReady(
+            f"Connected to device '{device.device_id}', but expected '{device_id}'"
+        )
 
     _LOGGER.info("Connected to device '%s'", device_id)
     hass.data[DOMAIN][entry.entry_id] = coordinator
