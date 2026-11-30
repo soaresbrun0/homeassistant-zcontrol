@@ -121,14 +121,27 @@ def _create_float_binary_sensors(
 ) -> [ZControlBinarySensorEntity]:
     float_name = f"{float_type.value} Float"
 
-    return [
-         ZControlBinarySensorEntity(
+    if float_type == ZControlFloatDevice.Float.Type.HIGH_WATER:
+        # High water is a problem alarm: on means the float is tripped
+        # (water is high), off means normal. No inversion, unlike the
+        # operational float below.
+        float_entity = ZControlBinarySensorEntity(
+            coordinator,
+            "High Water Level",
+            value_keypath = ["floats", float_type, "is_active"],
+            device_class = BinarySensorDeviceClass.PROBLEM
+        )
+    else:
+        float_entity = ZControlBinarySensorEntity(
             coordinator,
             float_name,
             value_keypath = ["floats", float_type, "is_active"],
             value_modifier = lambda v: not v if isinstance(v, bool) else v,
             device_class = BinarySensorDeviceClass.OPENING
-        ),
+        )
+
+    return [
+        float_entity,
         ZControlBinarySensorEntity(
             coordinator,
             f"{float_name} Presence",
