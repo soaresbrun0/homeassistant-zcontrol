@@ -112,26 +112,34 @@ def _create_float_device_binary_sensors(
 ) -> [ZControlBinarySensorEntity]:
     binary_sensors: [ZControlBinarySensorEntity] = []
     for float_type in device.floats:
-        binary_sensors.extend(_create_float_binary_sensors(float_type, coordinator))
-        if float_type == ZControlFloatDevice.Float.Type.HIGH_WATER:
-            # Derived alarm: the high-water float itself stays as-is above.
-            # This separate entity surfaces "water is high" as a problem:
-            # on means the high-water float is tripped, off means normal.
-            binary_sensors.append(
-                _create_high_water_level_binary_sensor(float_type, coordinator)
-            )
+        match float_type:
+            case ZControlFloatDevice.Float.Type.HIGH_WATER:
+                binary_sensors.extend(
+                    _create_high_water_level_float_binary_sensors(float_type, coordinator)
+                )
+            case ZControlFloatDevice.Float.Type.OPERATIONAL:
+                binary_sensors.extend(_create_float_binary_sensors(float_type, coordinator))
+            case _:
+                raise ValueError(f"Unsupported float type: {float_type}")
     return binary_sensors
 
-def _create_high_water_level_binary_sensor(
+def _create_high_water_level_float_binary_sensors(
     float_type: ZControlFloatDevice.Float.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> ZControlBinarySensorEntity:
-    return ZControlBinarySensorEntity(
-        coordinator,
-        "High Water Level",
-        value_keypath = ["floats", float_type, "is_active"],
-        device_class = BinarySensorDeviceClass.PROBLEM
+) -> [ZControlBinarySensorEntity]:
+    binary_sensors = _create_float_binary_sensors(float_type, coordinator)
+    # Derived alarm: the high-water float itself stays as-is above.
+    # This separate entity surfaces "water is high" as a problem:
+    # on means the high-water float is tripped, off means normal.
+    binary_sensors.append(
+        ZControlBinarySensorEntity(
+            coordinator,
+            "High Water Level",
+            value_keypath = ["floats", float_type, "is_active"],
+            device_class = BinarySensorDeviceClass.PROBLEM
+        )
     )
+    return binary_sensors
 
 def _create_float_binary_sensors(
     float_type: ZControlFloatDevice.Float.Type,
