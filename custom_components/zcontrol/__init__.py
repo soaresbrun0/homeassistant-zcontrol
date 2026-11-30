@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN, SUPPORTED_DEVICES_BY_MODEL
 from .coordinator import ZControlDataUpdateCoordinator
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,8 +34,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     device_id = entry_data[CONF_DEVICE_ID]
     device_class = SUPPORTED_DEVICES_BY_MODEL[entry_data[CONF_MODEL]]
     url = entry_data[CONF_URL]
-    timeout = entry_data[CONF_TIMEOUT]
-    scan_interval = timedelta(seconds = entry_data[CONF_SCAN_INTERVAL])
+    # Scan interval and timeout are editable in the options flow; fall back
+    # to the values captured at setup for entries created before options.
+    timeout = entry.options.get(CONF_TIMEOUT, entry_data[CONF_TIMEOUT])
+    scan_interval = timedelta(seconds = entry.options.get(CONF_SCAN_INTERVAL, entry_data[CONF_SCAN_INTERVAL]))
 
     device_connection = ZControlDeviceHTTPConnection(url, timeout)
     device = device_class(device_connection)
@@ -53,9 +55,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     _LOGGER.info("Connected to device '%s'", device_id)
     hass.data[DOMAIN][entry.entry_id] = coordinator
+    entry.async_on_unload(entry.add_update_listener(async_update_options))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     return True
+
+
+async def async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload the entry when its options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

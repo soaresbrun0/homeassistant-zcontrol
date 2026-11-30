@@ -18,5 +18,15 @@
                 }
             }
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "scan_interval": "Scan Interval",
+                    "timeout": "Timeout"
+                }
+            }
+        }
     }
 }
