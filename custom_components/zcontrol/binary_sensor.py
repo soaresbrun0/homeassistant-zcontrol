@@ -34,7 +34,7 @@ async def async_setup_entry(
     """Set up ZControl® binary sensors for the given config entry."""
     coordinator: ZControlDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     device = coordinator.device
-    binary_sensors: [BinarySensorEntity] = _create_basic_device_binary_sensors(coordinator)
+    binary_sensors: list[BinarySensorEntity] = _create_basic_device_binary_sensors(coordinator)
     if isinstance(device, ZControlBatteryDevice):
         binary_sensors.extend(_create_battery_device_binary_sensors(device, coordinator))
     if isinstance(device, ZControlFloatDevice):
@@ -46,7 +46,7 @@ async def async_setup_entry(
 
 def _create_basic_device_binary_sensors(
     coordinator: ZControlDataUpdateCoordinator
-) -> [ZControlBinarySensorEntity]:
+) -> listlist[ZControlBinarySensorEntity]:
     return [
         ZControlBinarySensorEntity(
             coordinator,
@@ -59,7 +59,7 @@ def _create_basic_device_binary_sensors(
 def _create_battery_device_binary_sensors(
     device: ZControlBatteryDevice,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
+) -> listlist[ZControlBinarySensorEntity]:
     binary_sensors = [
         ZControlBinarySensorEntity(
             coordinator,
@@ -76,7 +76,7 @@ def _create_battery_device_binary_sensors(
 def _create_battery_binary_sensors(
     battery_type: ZControlBatteryDevice.Battery.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
+) -> listlist[ZControlBinarySensorEntity]:
     battery_name = f"{battery_type.value} Battery"
 
     return [
@@ -109,8 +109,8 @@ def _create_battery_binary_sensors(
 def _create_float_device_binary_sensors(
     device: ZControlFloatDevice,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
-    binary_sensors: [ZControlBinarySensorEntity] = []
+) -> listlist[ZControlBinarySensorEntity]:
+    binary_sensors: list[ZControlBinarySensorEntity] = []
     for float_type in device.floats:
         binary_sensors.extend(_create_float_binary_sensors(float_type, coordinator))
     return binary_sensors
@@ -118,7 +118,7 @@ def _create_float_device_binary_sensors(
 def _create_float_binary_sensors(
     float_type: ZControlFloatDevice.Float.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
+) -> listlist[ZControlBinarySensorEntity]:
     float_name = f"{float_type.value} Float"
 
     return [
@@ -152,8 +152,8 @@ def _create_float_binary_sensors(
 def _create_pump_device_binary_sensors(
     device: ZControlPumpDevice,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
-    binary_sensors: [ZControlBinarySensorEntity] = []
+) -> listlist[ZControlBinarySensorEntity]:
+    binary_sensors: list[ZControlBinarySensorEntity] = []
     for pump_type in device.pumps:
         binary_sensors.extend(_create_pump_binary_sensors(pump_type, coordinator))
     return binary_sensors
@@ -161,7 +161,7 @@ def _create_pump_device_binary_sensors(
 def _create_pump_binary_sensors(
     pump_type: ZControlPumpDevice.Pump.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlBinarySensorEntity]:
+) -> listlist[ZControlBinarySensorEntity]:
     pump_name = f"{pump_type.value} Pump"
 
     return [

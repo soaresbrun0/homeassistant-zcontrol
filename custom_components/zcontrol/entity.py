@@ -16,14 +16,14 @@ class ZControlEntity(CoordinatorEntity[ZControlDataUpdateCoordinator]):
 
     @dataclass
     class __CoordinatorContext:
-        value_keypath: [Any]
+        value_keypath: list[Any]
         value_modifier: Callable | None
 
     def __init__(
         self,
         coordinator: ZControlDataUpdateCoordinator,
         name: str,
-        value_keypath: [Any],
+        value_keypath: list[Any],
         value_modifier: Callable | None = None,
         device_class: str | None = None,
         unit_of_measurement: str | None = None,
