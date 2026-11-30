@@ -23,7 +23,7 @@ class ZControlBinarySensorEntity(ZControlEntity, BinarySensorEntity):
     """Represents a ZControl® binary sensor."""
 
     def _update_value(self, value: Any) -> None:
-        self._attr_is_on = value is True
+        self._attr_is_on = None if value is None else value is True
 
 
 async def async_setup_entry(
