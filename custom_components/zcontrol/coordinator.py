@@ -32,7 +32,7 @@ class ZControlDataUpdateCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
-            name = device.device_id,
+            name = DOMAIN,
             update_interval = update_interval,
         )
         self.device = device
