@@ -39,9 +39,6 @@ class ZControlEntity(CoordinatorEntity[ZControlDataUpdateCoordinator]):
         self._attr_native_unit_of_measurement = unit_of_measurement
         self._attr_available = False
 
-        # placeholder will get replaced with the actual domain later on
-        self.entity_id = f"placeholder.{self._attr_unique_id}"
-
     @property
     def __value_from_coordinator(self) -> Any:
         context: self.__CoordinatorContext = self.coordinator_context
