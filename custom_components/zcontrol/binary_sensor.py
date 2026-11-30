@@ -121,14 +121,27 @@ def _create_float_binary_sensors(
 ) -> [ZControlBinarySensorEntity]:
     float_name = f"{float_type.value} Float"
 
-    return [
-         ZControlBinarySensorEntity(
+    if float_type == ZControlFloatDevice.Float.Type.OPERATIONAL:
+        # The operational float reads on when the float is active/tripped,
+        # consistent with the High Water fix. No device class: a raised
+        # operational float is normal operation, not a problem, and
+        # open/closed misdescribes a float switch.
+        float_entity = ZControlBinarySensorEntity(
+            coordinator,
+            float_name,
+            value_keypath = ["floats", float_type, "is_active"],
+        )
+    else:
+        float_entity = ZControlBinarySensorEntity(
             coordinator,
             float_name,
             value_keypath = ["floats", float_type, "is_active"],
             value_modifier = lambda v: not v if isinstance(v, bool) else v,
             device_class = BinarySensorDeviceClass.OPENING
-        ),
+        )
+
+    return [
+        float_entity,
         ZControlBinarySensorEntity(
             coordinator,
             f"{float_name} Presence",
