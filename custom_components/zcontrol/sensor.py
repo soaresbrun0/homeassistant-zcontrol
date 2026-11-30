@@ -59,7 +59,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Set up ZControl® binary sensors for the given config entry."""
+    """Set up ZControl® sensors for the given config entry."""
     coordinator: ZControlDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     device = coordinator.device
     sensors = _create_basic_device_sensors(coordinator)
