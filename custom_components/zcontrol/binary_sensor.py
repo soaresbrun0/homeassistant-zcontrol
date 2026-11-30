@@ -121,7 +121,7 @@ def _create_float_binary_sensors(
 ) -> [ZControlBinarySensorEntity]:
     float_name = f"{float_type.value} Float"
 
-    return [
+    binary_sensors = [
          ZControlBinarySensorEntity(
             coordinator,
             float_name,
@@ -148,6 +148,21 @@ def _create_float_binary_sensors(
             device_class = BinarySensorDeviceClass.PROBLEM
         ),
     ]
+
+    if float_type == ZControlFloatDevice.Float.Type.HIGH_WATER:
+        # Derived alarm: the high-water float itself stays as-is above.
+        # This separate entity surfaces "water is high" as a problem:
+        # on means the high-water float is tripped, off means normal.
+        binary_sensors.append(
+            ZControlBinarySensorEntity(
+                coordinator,
+                "High Water Level",
+                value_keypath = ["floats", float_type, "is_active"],
+                device_class = BinarySensorDeviceClass.PROBLEM
+            )
+        )
+
+    return binary_sensors
 
 def _create_pump_device_binary_sensors(
     device: ZControlPumpDevice,
