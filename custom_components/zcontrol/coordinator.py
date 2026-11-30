@@ -61,3 +61,5 @@ class ZControlDataUpdateCoordinator(DataUpdateCoordinator):
             await self.hass.async_add_executor_job(self.device.update)
         except ZControlDeviceConnection.ConnectionError as err:
             raise UpdateFailed(f"Error updating device: {err}") from err
+        except ZControlDeviceConnection.ParseError as err:
+            raise UpdateFailed(f"Error parsing device status: {err}") from err

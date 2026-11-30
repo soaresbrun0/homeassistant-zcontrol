@@ -70,6 +70,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "timeout_connect"
             except ZControlDeviceHTTPConnection.ConnectionError:
                 errors["base"] = "cannot_connect"
+            except ZControlDeviceHTTPConnection.ParseError:
+                errors["base"] = "invalid_response"
             else:
                 model = user_input[CONF_MODEL]
                 device_id = user_input[CONF_DEVICE_ID]
