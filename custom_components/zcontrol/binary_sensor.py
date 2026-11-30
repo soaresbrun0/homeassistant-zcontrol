@@ -117,7 +117,7 @@ def _create_float_device_binary_sensors(
                 binary_sensors.extend(
                     _create_high_water_level_float_binary_sensors(float_type, coordinator)
                 )
-            case ZControlFloatDevice.Float.Type.OPERATIONAL | _:
+            case _:
                 binary_sensors.extend(_create_float_binary_sensors(float_type, coordinator))
     return binary_sensors
 
