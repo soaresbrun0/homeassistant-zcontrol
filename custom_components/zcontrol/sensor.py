@@ -33,7 +33,7 @@ class ZControlSensorEntity(ZControlEntity, SensorEntity):
             self,
             coordinator: ZControlDataUpdateCoordinator,
             name: str,
-            value_keypath: [Any],
+            value_keypath: list[Any],
             value_modifier: Callable | None = None,
             device_class: str | None = None,
             state_class: str | None = None,
@@ -74,7 +74,7 @@ async def async_setup_entry(
 
 def _create_basic_device_sensors(
     coordinator: ZControlDataUpdateCoordinator
-) -> [ZControlSensorEntity]:
+) -> listlist[ZControlSensorEntity]:
     return [
         ZControlSensorEntity(
             coordinator,
@@ -89,8 +89,8 @@ def _create_basic_device_sensors(
 def _create_battery_device_sensors(
     device: ZControlBatteryDevice,
     coordinator: ZControlDataUpdateCoordinator
-) -> [ZControlSensorEntity]:
-    sensors: [ZControlSensorEntity] = []
+) -> listlist[ZControlSensorEntity]:
+    sensors: list[ZControlSensorEntity] = []
     for battery_type in device.batteries:
         sensors.extend(_create_battery_sensors(battery_type, coordinator))
     return sensors
@@ -98,7 +98,7 @@ def _create_battery_device_sensors(
 def _create_battery_sensors(
     battery_type: ZControlBatteryDevice.Battery.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlSensorEntity]:
+) -> listlist[ZControlSensorEntity]:
     battery_name = f"{battery_type.value} Battery"
 
     return [
@@ -123,8 +123,8 @@ def _create_battery_sensors(
 def _create_float_device_sensors(
     device: ZControlFloatDevice,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlSensorEntity]:
-    sensors: [ZControlSensorEntity] = []
+) -> listlist[ZControlSensorEntity]:
+    sensors: list[ZControlSensorEntity] = []
     for float_type in device.floats:
         sensors.extend(_create_float_sensors(float_type, coordinator))
     return sensors
@@ -132,7 +132,7 @@ def _create_float_device_sensors(
 def _create_float_sensors(
     float_type: ZControlFloatDevice.Float.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlSensorEntity]:
+) -> listlist[ZControlSensorEntity]:
     float_name = f"{float_type.value} Float"
 
     return [
@@ -147,8 +147,8 @@ def _create_float_sensors(
 def _create_pump_device_sensors(
     device: ZControlPumpDevice,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlSensorEntity]:
-    sensors: [ZControlSensorEntity] = []
+) -> listlist[ZControlSensorEntity]:
+    sensors: list[ZControlSensorEntity] = []
     for pump_type in device.pumps:
         sensors.extend(_create_pump_sensors(pump_type, coordinator))
     return sensors
@@ -156,7 +156,7 @@ def _create_pump_device_sensors(
 def _create_pump_sensors(
     pump_type: ZControlPumpDevice.Pump.Type,
     coordinator: ZControlDataUpdateCoordinator,
-) -> [ZControlSensorEntity]:
+) -> listlist[ZControlSensorEntity]:
     pump_name = f"{pump_type.value} Pump"
 
     return [
