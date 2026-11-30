@@ -50,7 +50,7 @@ class ZControlDataUpdateCoordinator(DataUpdateCoordinator):
             model = self.device.__class__.MODEL,
             name = self.device.device_id,
             serial_number = self.device.serial_number,
-            hw_version = self.device.firmware_version,
+            sw_version = self.device.firmware_version,
             configuration_url = connection_url,
         )
 
