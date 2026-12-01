@@ -6,6 +6,7 @@
         "error": {
             "cannot_connect": "Failed to connect",
             "timeout_connect": "Timeout establishing connection",
+            "invalid_host": "Invalid hostname or IP address",
             "unknown": "Unexpected error"
         },
         "step": {
@@ -14,7 +15,7 @@
                     "model": "Device Model",
                     "scan_interval": "Scan Interval",
                     "timeout": "Timeout",
-                    "url": "URL"
+                    "host": "Host"
                 }
             }
         }

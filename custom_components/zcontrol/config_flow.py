@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from urllib.parse import urlparse
 
 from pyzctrl.devices.connection import ZControlDeviceHTTPConnection
 import voluptuous as vol
@@ -10,12 +11,13 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import (
     CONF_DEVICE_ID,
+    CONF_HOST,
     CONF_MODEL,
     CONF_SCAN_INTERVAL,
     CONF_TIMEOUT,
-    CONF_URL,
 )
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.exceptions import HomeAssistantError
 import homeassistant.helpers.config_validation as cv
 
 from .const import (
@@ -30,29 +32,44 @@ _LOGGER = logging.getLogger(__name__)
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_MODEL, default = next(iter(SUPPORTED_DEVICES_BY_MODEL))): vol.In(SUPPORTED_DEVICES_BY_MODEL.keys()),
-        vol.Required(CONF_URL): cv.string,
+        vol.Required(CONF_HOST): cv.string,
         vol.Required(CONF_TIMEOUT, default = DEFAULT_TIMEOUT): vol.All(vol.Coerce(int), vol.Range(min=5)),
         vol.Required(CONF_SCAN_INTERVAL, default = DEFAULT_SCAN_INTERVAL): vol.All(vol.Coerce(int), vol.Range(min=1))
     }
 )
 
 
+def _normalize_host(raw_host: str) -> str:
+    """Strip a pasted URL down to the host (and port, if any)."""
+    host = raw_host.strip()
+    if "://" in host:
+        host = urlparse(host).netloc or host
+    return host.split("/")[0]
+
+
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for ZControl."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def _validate_user_input(self, data: dict[str, Any]) -> None:
         """Validate we can connect to the selected device."""
 
         device_class = SUPPORTED_DEVICES_BY_MODEL[data[CONF_MODEL]]
-        url = cv.url(data[CONF_URL])
+        host = _normalize_host(data[CONF_HOST])
+        url = cv.url(f"http://{host}")
         timeout = int(data[CONF_TIMEOUT])
 
         device_connection = ZControlDeviceHTTPConnection(url, timeout)
         device = device_class(device_connection)
         await self.hass.async_add_executor_job(device.update)
 
+        if device.device_id is None:
+            # The connection succeeded but the device reported no ID,
+            # which should never happen; let it bubble up as an
+            # unexpected error rather than a connection failure.
+            raise HomeAssistantError("Device did not report a device ID")
+        data[CONF_HOST] = host
         data[CONF_DEVICE_ID] = device.device_id
         _LOGGER.debug("Config: %s", data)
 
@@ -66,6 +83,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 await self._validate_user_input(user_input)
+            except vol.Invalid:
+                errors["base"] = "invalid_host"
             except ZControlDeviceHTTPConnection.ConnectionTimeoutError:
                 errors["base"] = "timeout_connect"
             except ZControlDeviceHTTPConnection.ConnectionError:
