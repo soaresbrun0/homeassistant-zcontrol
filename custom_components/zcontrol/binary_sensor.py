@@ -125,7 +125,7 @@ def _create_high_water_level_float_binary_sensors(
     coordinator: ZControlDataUpdateCoordinator,
 ) -> [ZControlBinarySensorEntity]:
     binary_sensors = _create_float_binary_sensors(
-        ZControlFloatDevice.Float.Type.HIGH_WATER, coordinator
+        ZControlFloatDevice.Float.Type.HIGH_WATER, coordinator, include_condition = False
     )
     # Derived alarm: the high-water float itself stays as-is above.
     # This separate entity surfaces "water is high" as a problem:
@@ -143,10 +143,11 @@ def _create_high_water_level_float_binary_sensors(
 def _create_float_binary_sensors(
     float_type: ZControlFloatDevice.Float.Type,
     coordinator: ZControlDataUpdateCoordinator,
+    include_condition: bool = True,
 ) -> [ZControlBinarySensorEntity]:
     float_name = f"{float_type.value} Float"
 
-    return [
+    binary_sensors = [
          ZControlBinarySensorEntity(
             coordinator,
             float_name,
@@ -166,13 +167,21 @@ def _create_float_binary_sensors(
             value_keypath = ["floats", float_type, "never_present"],
             device_class = BinarySensorDeviceClass.PROBLEM
         ),
-        ZControlBinarySensorEntity(
-            coordinator,
-            f"{float_name} Condition",
-            value_keypath = ["floats", float_type, "is_malfunctioning"],
-            device_class = BinarySensorDeviceClass.PROBLEM
-        ),
     ]
+
+    # The float's Condition entity only exists if the device reports a
+    # malfunction state for it; the high-water float has no alarm bit.
+    if include_condition:
+        binary_sensors.append(
+            ZControlBinarySensorEntity(
+                coordinator,
+                f"{float_name} Condition",
+                value_keypath = ["floats", float_type, "is_malfunctioning"],
+                device_class = BinarySensorDeviceClass.PROBLEM
+            )
+        )
+
+    return binary_sensors
 
 def _create_pump_device_binary_sensors(
     device: ZControlPumpDevice,
@@ -200,6 +209,24 @@ def _create_pump_binary_sensors(
             coordinator,
             f"{pump_name} Airlock",
             value_keypath = ["pumps", pump_type, "airlock_detected"],
+            device_class = BinarySensorDeviceClass.PROBLEM
+        ),
+        ZControlBinarySensorEntity(
+            coordinator,
+            f"{pump_name} Low Current",
+            value_keypath = ["pumps", pump_type, "has_low_current"],
+            device_class = BinarySensorDeviceClass.PROBLEM
+        ),
+        ZControlBinarySensorEntity(
+            coordinator,
+            f"{pump_name} Locked Rotor Current",
+            value_keypath = ["pumps", pump_type, "has_locked_rotor_current"],
+            device_class = BinarySensorDeviceClass.PROBLEM
+        ),
+        ZControlBinarySensorEntity(
+            coordinator,
+            f"{pump_name} No Current",
+            value_keypath = ["pumps", pump_type, "has_no_current"],
             device_class = BinarySensorDeviceClass.PROBLEM
         ),
     ]
